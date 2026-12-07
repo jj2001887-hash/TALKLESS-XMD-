@@ -1,0 +1,275 @@
+{
+    "_comment": "TALKLESS / CLAVOHH \u2014 WhatsApp + Telegram bot with website pairing over Neon. Node 20+, no build step, sessions and the Neon URL are configured from the Startup tab.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-11-20T03:40:00+00:00",
+    "name": "TALKLESS / CLAVOHH - Website Pairing (Neon)",
+    "author": "clavohh@local",
+    "description": "Node.js bot whose pairing runs through a Neon-backed website. Upload clavohh-pterodactyl.zip to /home/container, unarchive, fill the Startup variables (NEON_DATABASE_URL is the one that connects it to the website) and start. Sessions live in /home/container/sessions and survive restarts.",
+    "features": null,
+    "docker_images": {
+        "ghcr.io/parkervcp/yolks:nodejs_20": "Node.js 20",
+        "ghcr.io/parkervcp/yolks:nodejs_22": "Node.js 22"
+    },
+    "file_denylist": [],
+    "startup": "[ -d node_modules ] || npm install --omit=dev --no-audit --no-fund --legacy-peer-deps; node scripts/ensure-baileys.js && node index.js",
+    "config": {
+        "files": {},
+        "startup": {
+            "done": "Bot running|WEBSITE CONNECTED|ready - waiting"
+        },
+        "logs": {},
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Runs once when the server is installed, before the first start.\n# The application files are uploaded as a zip (see PTERODACTYL.md).\nset -e\ncd /mnt/server\nmkdir -p sessions database\nif [ ! -f .env ] && [ -f .env.example ]; then\n  cp .env.example .env\nfi\nif [ ! -f package.json ]; then\n  echo 'No package.json yet: upload clavohh-pterodactyl.zip with the file manager and unarchive it, then press Start.'\nelse\n  echo 'Project files found. Dependencies install on the first start.'\nfi\nexit 0\n",
+            "container": "ghcr.io/parkervcp/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Neon database URL",
+            "description": "Same Postgres URL the pairing website uses. This is what connects the bot to the website. Leave empty to run Telegram pairing only.",
+            "env_variable": "NEON_DATABASE_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:600",
+            "field_type": "text"
+        },
+        {
+            "name": "Pairing website URL",
+            "description": "Address of the pairing site (used in logs and the uptime ping).",
+            "env_variable": "WEBSITE_URL",
+            "default_value": "https://talkless-pairing.vercel.app",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Telegram bot token",
+            "description": "Token from @BotFather.",
+            "env_variable": "TELEGRAM_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:120",
+            "field_type": "text"
+        },
+        {
+            "name": "Owner Telegram ID",
+            "description": "Numeric Telegram user id that gets /pair, /webstatus and the other owner commands.",
+            "env_variable": "OWNER_TELEGRAM_ID",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:40",
+            "field_type": "text"
+        },
+        {
+            "name": "Owner display name",
+            "description": "Name shown in menus and owner messages.",
+            "env_variable": "OWNER_NAME",
+            "default_value": "Clavins",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:80",
+            "field_type": "text"
+        },
+        {
+            "name": "Bot name",
+            "description": "Brand name used across replies.",
+            "env_variable": "BOT_NAME",
+            "default_value": "TALKLESS XMD",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:80",
+            "field_type": "text"
+        },
+        {
+            "name": "Health server port",
+            "description": "Port for the /health JSON endpoint the panel can ping.",
+            "env_variable": "PORT",
+            "default_value": "3001",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1024,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto-join group link",
+            "description": "Optional WhatsApp invite link each newly paired number joins.",
+            "env_variable": "AUTO_JOIN_GROUP_LINK",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:250",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub token (session sync)",
+            "description": "Optional: token used to back up and restore session folders in a private repo.",
+            "env_variable": "GITHUB_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub username (session sync)",
+            "description": "Optional: account owning the session repo.",
+            "env_variable": "GITHUB_USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub repo (session sync)",
+            "description": "Optional: repository that stores sessions/creds.json files.",
+            "env_variable": "GITHUB_REPO",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub branch (session sync)",
+            "description": "Optional: branch for the session repo.",
+            "env_variable": "GITHUB_BRANCH",
+            "default_value": "main",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:80",
+            "field_type": "text"
+        },
+        {
+            "name": "Paystack secret key",
+            "description": "Optional: enables the panel/VPS payment flow.",
+            "env_variable": "PAYSTACK_SECRET_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "OpenAI API key",
+            "description": "Required for AI commands. Requests use your OpenAI account and may incur usage charges.",
+            "env_variable": "OPENAI_API_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "AI text model",
+            "description": "OpenAI model used by the AI chat and Telegram assistant commands.",
+            "env_variable": "AI_MODEL",
+            "default_value": "gpt-6-luna",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI search model",
+            "description": "OpenAI model used for web-search and research commands.",
+            "env_variable": "AI_SEARCH_MODEL",
+            "default_value": "gpt-6-luna",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI vision model",
+            "description": "OpenAI model used for image-question commands.",
+            "env_variable": "AI_VISION_MODEL",
+            "default_value": "gpt-6-luna",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI image generation model",
+            "description": "OpenAI image model for .generate and .magicstudio.",
+            "env_variable": "AI_IMAGE_MODEL",
+            "default_value": "gpt-image-2.5-flare",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI image editing model",
+            "description": "OpenAI image model for .imageedit, .imagehd, and .removebg.",
+            "env_variable": "AI_IMAGE_EDIT_MODEL",
+            "default_value": "gpt-image-2.5-sunburst",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI speech model",
+            "description": "OpenAI text-to-speech model. The current speech endpoint model is scheduled to retire on 2027-01-06.",
+            "env_variable": "AI_TTS_MODEL",
+            "default_value": "gpt-4o-mini-tts",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI speech voice",
+            "description": "Built-in OpenAI speech voice (for example: nova, alloy, coral).",
+            "env_variable": "AI_TTS_VOICE",
+            "default_value": "nova",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:40",
+            "field_type": "text"
+        },
+        {
+            "name": "AI transcription model",
+            "description": "OpenAI model used for voice-note transcription.",
+            "env_variable": "AI_TRANSCRIBE_MODEL",
+            "default_value": "gpt-transcribe",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "AI output token limit",
+            "description": "Maximum text output tokens per AI response (256\u20136000).",
+            "env_variable": "AI_MAX_OUTPUT_TOKENS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|integer|min:256|max:6000",
+            "field_type": "text"
+        },
+        {
+            "name": "TMDB read access token",
+            "description": "Optional: improves movie, TV, anime, actor, and trailer metadata. Public metadata fallbacks still work without it.",
+            "env_variable": "TMDB_ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:500",
+            "field_type": "text"
+        }
+    ]
+}
